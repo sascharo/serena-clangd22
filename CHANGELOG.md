@@ -6,6 +6,9 @@ Status of the `main` branch. Changes prior to the next official version change w
   - Add an `opencode` context that relies on OpenCode's native filesystem, text-search, editing, and shell tools
     while retaining Serena's semantic code-navigation tools (#1867)
   - Fix: project activation commands could hang on Windows when Serena uses the stdio transport (#2270)
+  - Fix: a pattern with a slash in the middle (e.g. `docs/build`) in a nested `.gitignore` also ignored
+    matching paths deeper below that directory (e.g. `web/examples/docs/build` for `web/.gitignore`),
+    which git does not ignore. As in git, such patterns are now relative to the `.gitignore`'s directory
   - More flexible inclusion/exclusion definitions: 
     - Allow tool exclusions/inclusions to use tool marker names (e.g. `ToolMarkerCanEdit`)
     - Allow API exclusions to include `marker:editing` to exclude all editing functionality
@@ -42,6 +45,8 @@ Status of the `main` branch. Changes prior to the next official version change w
   - Performance: the symbol caches were rewritten in full after every tool call that fetched new symbols,
     which takes noticeable time for large projects; they are now saved at most every 30 s, and always when
     language servers are stopped or restarted
+  - Remove legacy migration of direct project configuration file references in `serena_config.yml`. Entries in the
+    `projects` list must point to project directories. Serena skips file entries with a warning.
   - Fix: the default connection prompt made some agents call `initial_instructions` again for every new task in a
     conversation, although the Serena Instructions Manual was still in context (#2293)
   - Fix: the Docker image entrypoint passed the container command unquoted, so arguments were word-split
@@ -142,6 +147,7 @@ Status of the `main` branch. Changes prior to the next official version change w
     was already serving a single project and did not offer the tool (#2344)
 
 * Dashboard:
+  - Fix: the overview now recovers from a failed configuration poll even if the next successful response is unchanged (#2396).
   - Show REPL function usage below tool usage when using the REPL interface, including facade methods
     and `info`, `vars`, `clear`, and `overview`, with separately normalized bar charts.
   - On Windows, change the default interface to `tray_manager` (better in case of many instances, which is
